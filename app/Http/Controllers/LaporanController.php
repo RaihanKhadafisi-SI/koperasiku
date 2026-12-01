@@ -108,4 +108,125 @@ class LaporanController extends Controller
             'totalPinjamanCair'
         ));
     }
+
+    /**
+     * Laporan Simpanan: daftar transaksi simpanan terverifikasi pada periode.
+     */
+    public function simpanan(Request $request)
+    {
+        [$dari, $sampai] = $this->rentangTanggal($request);
+
+        $simpanans = Simpanan::with('anggota')
+            ->where('status', 'terverifikasi')
+            ->whereBetween('tanggal_transaksi', [$dari->toDateString(), $sampai->toDateString()])
+            ->orderBy('tanggal_transaksi')
+            ->orderBy('id')
+            ->get();
+
+        $totalPerJenis = $simpanans
+            ->groupBy('jenis')
+            ->map(fn ($kelompok) => $kelompok->sum('nominal'));
+
+        $totalSimpanan = $simpanans->sum('nominal');
+
+        return view('laporan.simpanan', compact(
+            'dari',
+            'sampai',
+            'simpanans',
+            'totalPerJenis',
+            'totalSimpanan'
+        ));
+    }
+
+    /**
+     * Laporan Pinjaman: daftar pinjaman berdasarkan tanggal pengajuan.
+     */
+    public function pinjaman(Request $request)
+    {
+        [$dari, $sampai] = $this->rentangTanggal($request);
+
+        $statusDipilih = $request->input('status');
+
+        $pinjamans = Pinjaman::with('anggota')
+            ->whereBetween('created_at', [$dari, $sampai])
+            ->when($statusDipilih, fn ($q) => $q->where('status', $statusDipilih))
+            ->orderBy('created_at')
+            ->get();
+
+        $daftarStatus = Pinjaman::select('status')
+            ->distinct()
+            ->orderBy('status')
+            ->pluck('status');
+
+        $totalPengajuan = $pinjamans->sum('jumlah_pengajuan');
+        $totalDisetujui = $pinjamans->sum('jumlah_disetujui');
+
+        return view('laporan.pinjaman', compact(
+            'dari',
+            'sampai',
+            'pinjamans',
+            'daftarStatus',
+            'statusDipilih',
+            'totalPengajuan',
+            'totalDisetujui'
+        ));
+    }
+
+    /**
+     * Laporan Angsuran: daftar angsuran berdasarkan tanggal jatuh tempo.
+     */
+    public function angsuran(Request $request)
+    {
+        [$dari, $sampai] = $this->rentangTanggal($request);
+
+        $statusDipilih = $request->input('status');
+
+        $angsurans = Angsuran::with('pinjaman.anggota')
+            ->whereBetween('jatuh_tempo', [$dari->toDateString(), $sampai->toDateString()])
+            ->when($statusDipilih, fn ($q) => $q->where('status', $statusDipilih))
+            ->orderBy('jatuh_tempo')
+            ->orderBy('pinjaman_id')
+            ->orderBy('angsuran_ke')
+            ->get();
+
+        $totalTagihan = $angsurans->sum('total_tagihan');
+        $totalLunas = $angsurans->where('status', 'lunas')->sum('total_tagihan');
+        $totalBelumBayar = $angsurans->where('status', 'belum_bayar')->sum('total_tagihan');
+        $jumlahTerlambat = $angsurans->filter(fn ($a) => $a->isTerlambat())->count();
+
+        return view('laporan.angsuran', compact(
+            'dari',
+            'sampai',
+            'angsurans',
+            'statusDipilih',
+            'totalTagihan',
+            'totalLunas',
+            'totalBelumBayar',
+            'jumlahTerlambat'
+        ));
+    }
+
+    /**
+     * Membaca filter tanggal dari request.
+     * Default: awal tahun ini sampai hari ini.
+     */
+    private function rentangTanggal(Request $request): array
+    {
+        $request->validate([
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ], [
+            'sampai.after_or_equal' => 'Tanggal "sampai" tidak boleh sebelum tanggal "dari".',
+        ]);
+
+        $dari = $request->filled('dari')
+            ? Carbon::parse($request->dari)->startOfDay()
+            : now()->startOfYear();
+
+        $sampai = $request->filled('sampai')
+            ? Carbon::parse($request->sampai)->endOfDay()
+            : now()->endOfDay();
+
+        return [$dari, $sampai];
+    }
 }

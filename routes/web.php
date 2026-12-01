@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AngsuranController;
 use App\Http\Controllers\AnggotaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PinjamanController;
 use App\Http\Controllers\ProfileController;
@@ -16,9 +17,8 @@ Route::get('/', function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -98,10 +98,16 @@ Route::middleware(['auth', 'role:admin,bendahara'])->group(function () {
         ->name('angsuran.bayar');
 });
 
-// Laporan: melihat rekap (petugas)
+// Laporan: melihat rekap dan laporan per jenis (petugas)
 Route::middleware(['auth', 'role:admin,pengurus,bendahara'])->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan.index');
+    Route::get('/laporan/simpanan', [LaporanController::class, 'simpanan'])
+        ->name('laporan.simpanan');
+    Route::get('/laporan/pinjaman', [LaporanController::class, 'pinjaman'])
+        ->name('laporan.pinjaman');
+    Route::get('/laporan/angsuran', [LaporanController::class, 'angsuran'])
+        ->name('laporan.angsuran');
 });
 
 // Manajemen user: hanya admin

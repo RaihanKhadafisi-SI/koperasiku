@@ -142,12 +142,54 @@
                     <li class="nav-header">LAPORAN</li>
 
                     @if(Route::has('laporan.index'))
-                        <li class="nav-item">
-                            <a href="{{ route('laporan.index') }}"
+                        <li class="nav-item {{ request()->routeIs('laporan.*') ? 'menu-open' : '' }}">
+                            <a href="#"
                                class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-file-alt"></i>
-                                <p>Laporan</p>
+                                <p>
+                                    Laporan
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
                             </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('laporan.index') }}"
+                                       class="nav-link {{ request()->routeIs('laporan.index') ? 'active' : '' }}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Ringkasan Laporan</p>
+                                    </a>
+                                </li>
+
+                                @if(Route::has('laporan.simpanan'))
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.simpanan') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.simpanan') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Simpanan</p>
+                                        </a>
+                                    </li>
+                                @endif
+
+                                @if(Route::has('laporan.pinjaman'))
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.pinjaman') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.pinjaman') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Pinjaman</p>
+                                        </a>
+                                    </li>
+                                @endif
+
+                                @if(Route::has('laporan.angsuran'))
+                                    <li class="nav-item">
+                                        <a href="{{ route('laporan.angsuran') }}"
+                                           class="nav-link {{ request()->routeIs('laporan.angsuran') ? 'active' : '' }}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Laporan Angsuran</p>
+                                        </a>
+                                    </li>
+                                @endif
+                            </ul>
                         </li>
                     @endif
                 </ul>
