@@ -7,7 +7,7 @@
 @php
     $role = auth()->user()->role;
     $bisaSetujui = in_array($role, ['admin', 'pengurus']);
-    $bisaCairkan = in_array($role, ['admin', 'bendahara']);
+    $bisaCairkan = in_array($role, ['admin', 'pengurus']);
     $colors = [
         'diajukan' => 'warning',
         'disetujui' => 'info',

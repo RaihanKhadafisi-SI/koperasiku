@@ -5,7 +5,7 @@
 
 @section('content')
 @php
-    $bisaBayar = in_array(auth()->user()->role, ['admin', 'bendahara']);
+    $bisaBayar = in_array(auth()->user()->role, ['admin', 'pengurus']);
     $totalAngsuran = $angsurans->count();
     $jumlahLunas = $angsurans->where('status', 'lunas')->count();
     $persen = $totalAngsuran > 0 ? round($jumlahLunas / $totalAngsuran * 100) : 0;

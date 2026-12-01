@@ -26,11 +26,10 @@
             @foreach([
                 'admin' => 'Administrator',
                 'pengurus' => 'Pengurus',
-                'bendahara' => 'Bendahara',
-                'anggota' => 'Anggota',
+                'user' => 'User (Anggota)',
             ] as $key => $label)
                 <option value="{{ $key }}"
-                    @selected(old('role', $user->role ?? 'anggota') === $key)>
+                    @selected(old('role', $user->role ?? 'user') === $key)>
                     {{ $label }}
                 </option>
             @endforeach

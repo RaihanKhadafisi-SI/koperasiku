@@ -5,7 +5,7 @@
 
 @section('content')
 @php
-    $bisaKelola = in_array(auth()->user()->role, ['admin', 'bendahara']);
+    $bisaKelola = in_array(auth()->user()->role, ['admin', 'pengurus']);
 @endphp
 
 {{-- Kotak ringkasan --}}

@@ -5,7 +5,7 @@
 
 @section('content')
 @php
-    $bisaMencatat = in_array(auth()->user()->role, ['admin', 'bendahara']);
+    $bisaMencatat = in_array(auth()->user()->role, ['admin', 'pengurus']);
     $badgeStatus = [
         'menunggu' => 'warning',
         'terverifikasi' => 'success',

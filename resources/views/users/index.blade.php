@@ -22,7 +22,7 @@
             <div class="col-md-3 mb-2">
                 <select name="role" class="form-control">
                     <option value="">Semua role</option>
-                    @foreach(['admin', 'pengurus', 'bendahara', 'anggota'] as $role)
+                    @foreach(['admin', 'pengurus', 'user'] as $role)
                         <option value="{{ $role }}" @selected(request('role') === $role)>
                             {{ ucfirst($role) }}
                         </option>
@@ -75,28 +75,3 @@
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 @if(auth()->id() !== $item->id)
-                                    <form action="{{ route('users.destroy', $item) }}"
-                                          method="POST" class="d-inline"
-                                          onsubmit="return confirm('Yakin ingin menghapus user ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-danger btn-sm" title="Hapus">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-4">Belum ada data user.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        {{ $users->links('pagination::bootstrap-4') }}
-    </div>
-</div>
-@endsection
