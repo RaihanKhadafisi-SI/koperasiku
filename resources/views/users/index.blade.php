@@ -75,3 +75,33 @@
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 @if(auth()->id() !== $item->id)
+                                    <form action="{{ route('users.destroy', $item) }}"
+                                          method="POST" class="d-inline"
+                                          onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                Belum ada data user.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">Total: {{ $users->total() }} user</small>
+        {{ $users->links('pagination::bootstrap-4') }}
+    </div>
+</div>
+@endsection
