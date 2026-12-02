@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\LaporanExport;
 use App\Models\Angsuran;
 use App\Models\Anggota;
 use App\Models\Pinjaman;
 use App\Models\Simpanan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
 {
@@ -95,7 +98,7 @@ class LaporanController extends Controller
             ->filter(fn ($baris) => in_array($baris->status, ['dicairkan', 'lunas'], true))
             ->sum('total_disetujui');
 
-        return view('laporan.index', compact(
+        $data = compact(
             'dari',
             'sampai',
             'simpananPerJenis',
@@ -106,7 +109,13 @@ class LaporanController extends Controller
             'anggotas',
             'totalSimpanan',
             'totalPinjamanCair'
-        ));
+        );
+
+        if ($request->filled('export')) {
+            return $this->ekspor($request, 'ringkasan', $data);
+        }
+
+        return view('laporan.index', $data);
     }
 
     /**
@@ -129,13 +138,19 @@ class LaporanController extends Controller
 
         $totalSimpanan = $simpanans->sum('nominal');
 
-        return view('laporan.simpanan', compact(
+        $data = compact(
             'dari',
             'sampai',
             'simpanans',
             'totalPerJenis',
             'totalSimpanan'
-        ));
+        );
+
+        if ($request->filled('export')) {
+            return $this->ekspor($request, 'simpanan', $data);
+        }
+
+        return view('laporan.simpanan', $data);
     }
 
     /**
@@ -161,7 +176,7 @@ class LaporanController extends Controller
         $totalPengajuan = $pinjamans->sum('jumlah_pengajuan');
         $totalDisetujui = $pinjamans->sum('jumlah_disetujui');
 
-        return view('laporan.pinjaman', compact(
+        $data = compact(
             'dari',
             'sampai',
             'pinjamans',
@@ -169,7 +184,13 @@ class LaporanController extends Controller
             'statusDipilih',
             'totalPengajuan',
             'totalDisetujui'
-        ));
+        );
+
+        if ($request->filled('export')) {
+            return $this->ekspor($request, 'pinjaman', $data);
+        }
+
+        return view('laporan.pinjaman', $data);
     }
 
     /**
@@ -194,7 +215,7 @@ class LaporanController extends Controller
         $totalBelumBayar = $angsurans->where('status', 'belum_bayar')->sum('total_tagihan');
         $jumlahTerlambat = $angsurans->filter(fn ($a) => $a->isTerlambat())->count();
 
-        return view('laporan.angsuran', compact(
+        $data = compact(
             'dari',
             'sampai',
             'angsurans',
@@ -203,7 +224,43 @@ class LaporanController extends Controller
             'totalLunas',
             'totalBelumBayar',
             'jumlahTerlambat'
-        ));
+        );
+
+        if ($request->filled('export')) {
+            return $this->ekspor($request, 'angsuran', $data);
+        }
+
+        return view('laporan.angsuran', $data);
+    }
+
+    /**
+     * Mengunduh laporan sebagai PDF atau Excel.
+     * Memakai data yang sama persis dengan halaman laporan.
+     */
+    private function ekspor(Request $request, string $nama, array $data)
+    {
+        $format = $request->query('export');
+        $namaFile = 'laporan-'.$nama.'-'.now()->format('Ymd-His');
+        $namaView = 'laporan.export-'.$nama;
+
+        if ($format === 'pdf') {
+            $orientasi = in_array($nama, ['pinjaman', 'angsuran'], true)
+                ? 'landscape'
+                : 'portrait';
+
+            return Pdf::loadView($namaView, $data + ['mode' => 'pdf'])
+                ->setPaper('a4', $orientasi)
+                ->download($namaFile.'.pdf');
+        }
+
+        if ($format === 'excel') {
+            return Excel::download(
+                new LaporanExport($namaView, $data + ['mode' => 'excel']),
+                $namaFile.'.xlsx'
+            );
+        }
+
+        abort(404);
     }
 
     /**

@@ -31,7 +31,16 @@
                 <button type="submit" class="btn btn-primary mr-2">
                     <i class="fas fa-filter mr-1"></i> Tampilkan
                 </button>
-                <a href="{{ route('laporan.pinjaman') }}" class="btn btn-secondary">Reset</a>
+                <a href="{{ route('laporan.pinjaman') }}" class="btn btn-secondary mr-2">Reset</a>
+
+                <a href="{{ route('laporan.pinjaman', ['dari' => $dari->toDateString(), 'sampai' => $sampai->toDateString(), 'status' => $statusDipilih, 'export' => 'pdf']) }}"
+                   class="btn btn-danger mr-2">
+                    <i class="fas fa-file-pdf mr-1"></i> PDF
+                </a>
+                <a href="{{ route('laporan.pinjaman', ['dari' => $dari->toDateString(), 'sampai' => $sampai->toDateString(), 'status' => $statusDipilih, 'export' => 'excel']) }}"
+                   class="btn btn-success">
+                    <i class="fas fa-file-excel mr-1"></i> Excel
+                </a>
             </form>
 
             @error('sampai')
