@@ -7,6 +7,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PinjamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SimpananController;
+use App\Http\Controllers\TransaksiSayaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,12 +19,24 @@ Route::get('/', function () {
 
 // Halaman umum setelah login (semua role)
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard');
+    // Role user dialihkan ke "Transaksi Saya", role lain ke dashboard koperasi
+    Route::get('/dashboard', function () {
+        if (auth()->user()->role === 'user') {
+            return redirect()->route('transaksi-saya.index');
+        }
+
+        return app()->call([app(DashboardController::class), 'index']);
+    })->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Role user saja: melihat simpanan dan pinjaman miliknya sendiri
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::get('/transaksi-saya', [TransaksiSayaController::class, 'index'])
+        ->name('transaksi-saya.index');
 });
 
 // Admin dan Pengurus: seluruh operasional koperasi

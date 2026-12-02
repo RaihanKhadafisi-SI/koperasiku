@@ -88,6 +88,17 @@
                         </a>
                     </li>
 
+                    @if($role === 'user' && Route::has('transaksi-saya.index'))
+                        <li class="nav-header">MENU SAYA</li>
+                        <li class="nav-item">
+                            <a href="{{ route('transaksi-saya.index') }}"
+                               class="nav-link {{ request()->routeIs('transaksi-saya.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-receipt"></i>
+                                <p>Transaksi Saya</p>
+                            </a>
+                        </li>
+                    @endif
+
                     @if($isStaff)
 
                         {{-- ===== MANAJEMEN KOPERASI ===== --}}
